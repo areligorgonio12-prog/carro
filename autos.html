@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Car Wash El Azul | Cuidamos tu auto como si fuera nuestro</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #e0f2fe 0%, #b3e0f5 100%);
+            color: #013c4e;
+            overflow-x: hidden;
+        }
+
+        /* LOADER INICIAL */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 10%, #012b38, #001f29);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease, visibility 0.5s;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .loader-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .water-loader {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: rgba(125, 249, 255, 0.25);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px #7DF9FF, inset 0 0 15px #A6FF0A;
+            animation: pulseWater 1.8s infinite ease-in-out;
+        }
+        .water-loader i {
+            font-size: 4rem;
+            color: #A6FF0A;
+            filter: drop-shadow(0 0 8px #7DF9FF);
+            animation: spinDrop 2s infinite linear;
+        }
+        @keyframes pulseWater {
+            0% { transform: scale(0.9); box-shadow: 0 0 5px #7DF9FF, inset 0 0 8px #A6FF0A; background: rgba(125, 249, 255, 0.15);}
+            50% { transform: scale(1.1); box-shadow: 0 0 35px #A6FF0A, inset 0 0 25px #7DF9FF; background: rgba(125, 249, 255, 0.4);}
+            100% { transform: scale(0.9); box-shadow: 0 0 5px #7DF9FF, inset 0 0 8px #A6FF0A; background: rgba(125, 249, 255, 0.15);}
+        }
+        @keyframes spinDrop {
+            0% { transform: rotate(0deg) translateY(0px);}
+            50% { transform: rotate(10deg) translateY(-8px);}
+            100% { transform: rotate(0deg) translateY(0px);}
+        }
+        .loader-text {
+            color: #A6FF0A;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 1.5rem;
+            text-shadow: 0 0 5px #7DF9FF;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+        .loader-drops {
+            display: flex;
+            gap: 12px;
+        }
+        .loader-drops span {
+            width: 10px;
+            height: 25px;
+            background: #7DF9FF;
+            border-radius: 20px;
+            animation: dropWave 1s infinite alternate;
+        }
+        .loader-drops span:nth-child(2) { animation-delay: 0.2s; background: #A6FF0A; }
+        .loader-drops span:nth-child(3) { animation-delay: 0.4s; }
+        .loader-drops span:nth-child(4) { animation-delay: 0.6s; background: #A6FF0A;}
+        @keyframes dropWave {
+            0% { height: 15px; opacity: 0.5;}
+            100% { height: 40px; opacity: 1;}
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .main-content.visible {
+            opacity: 1;
+        }
+
+        /* HEADER - menú siempre horizontal */
+        .navbar {
+            background: rgba(1, 44, 56, 0.92);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border-bottom: 2px solid #7DF9FF;
+            gap: 1rem;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            color: #A6FF0A;
+            text-shadow: 0 0 6px #7DF9FF;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        .logo p {
+            font-size: 0.7rem;
+            color: #7DF9FF;
+            font-style: italic;
+            white-space: nowrap;
+        }
+        .nav-links {
+            display: flex;
+            flex-direction: row;
+            gap: 2rem;
+            list-style: none;
+            margin-left: auto;
+        }
+        .nav-links li {
+            display: inline-block;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.3s;
+            padding: 0.5rem 0;
+            border-bottom: 3px solid transparent;
+            font-size: 1rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            border-bottom-color: #A6FF0A;
+            color: #A6FF0A;
+            text-shadow: 0 0 5px #7DF9FF;
+        }
+
+        /* HERO CON EFECTO CASCADA Y SALPICADURAS */
+        .hero {
+            background: linear-gradient(125deg, #02212e, #00445a);
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.3);
+            border-radius: 0 0 40px 40px;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient( transparent, transparent 2px, rgba(125,249,255,0.08) 2px, rgba(125,249,255,0.12) 5px);
+            pointer-events: none;
+        }
+        .splash-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+        .water-drop {
+            position: absolute;
+            background: radial-gradient(circle, rgba(166,255,0,0.7) 0%, rgba(125,249,255,0.9) 100%);
+            border-radius: 60% 40% 50% 50%;
+            filter: blur(1px);
+            animation: splashFall 1.8s linear forwards, waver 0.4s ease-in-out infinite alternate;
+            box-shadow: 0 0 6px #A6FF0A;
+            pointer-events: none;
+        }
+        @keyframes splashFall {
+            0% { transform: translateY(-20px) rotate(0deg) scale(0.3); opacity: 0.9; }
+            70% { opacity: 0.8; }
+            100% { transform: translateY(350px) rotate(120deg) scale(1.2); opacity: 0; }
+        }
+        @keyframes waver {
+            0% { border-radius: 60% 40% 50% 50%; }
+            100% { border-radius: 40% 60% 50% 40%; }
+        }
+        .hero h2 {
+            font-size: 3rem;
+            color: #A6FF0A;
+            text-shadow: 3px 3px 0 #006680, 0 0 12px #7DF9FF;
+            position: relative;
+            z-index: 5;
+        }
+        .hero .slogan {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(1,44,56,0.6);
+            backdrop-filter: blur(5px);
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 60px;
+            margin: 1rem auto;
+            letter-spacing: 1px;
+            border-left: 5px solid #A6FF0A;
+            border-right: 5px solid #7DF9FF;
+            position: relative;
+            z-index: 5;
+        }
+        .btn-wash {
+            background: #7DF9FF;
+            color: #012b38;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 0 #A6FF0A;
+            font-size: 1rem;
+            position: relative;
+            z-index: 5;
+            margin-top: 1rem;
+        }
+        .btn-wash:hover {
+            transform: translateY(-3px);
+            background: #A6FF0A;
+            box-shadow: 0 8px 0 #7DF9FF;
+        }
+
+        /* CONTENEDOR DINÁMICO */
+        .dynamic-container {
+            min-height: 65vh;
+            transition: all 0.4s ease;
+            padding: 2rem 2rem 3rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        /* Tarjetas de servicios */
+        .services-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .service-card {
+            background: rgba(255,255,245,0.85);
+            backdrop-filter: blur(5px);
+            border-radius: 30px;
+            padding: 1.5rem;
+            width: 260px;
+            text-align: center;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #7DF9FF;
+            cursor: pointer;
+        }
+        .service-card i {
+            font-size: 3rem;
+            color: #0284a5;
+            margin-bottom: 1rem;
+        }
+        .service-card h3 {
+            color: #014152;
+        }
+        .service-card .price {
+            font-weight: 800;
+            color: #A6FF0A;
+            background: #01303f;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 20px;
+            margin: 0.7rem 0;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: #A6FF0A;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Estilos para la sección Nosotros */
+        .about-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .about-card {
+            background: rgba(255,255,245,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 2rem;
+            border-left: 8px solid #A6FF0A;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .about-card:hover {
+            transform: translateX(5px);
+        }
+        .about-card h3 {
+            font-size: 1.8rem;
+            color: #014152;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .about-card h3 i {
+            color: #A6FF0A;
+            text-shadow: 0 0 3px #7DF9FF;
+        }
+        .about-card p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #012b38;
+        }
+        .values-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+        .value-item {
+            background: rgba(1,44,56,0.2);
+            border-radius: 60px;
+            padding: 0.6rem 1.2rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #01303f;
+            backdrop-filter: blur(4px);
+        }
+        .value-item i {
+            color: #A6FF0A;
+        }
+
+        /* Formulario cita */
+        .cita-form {
+            background: rgba(1,44,56,0.7);
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 50px;
+            max-width: 700px;
+            margin: auto;
+            border: 1px solid #7DF9FF;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            color: #A6FF0A;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 40px;
+            border: none;
+            background: #f0f9ff;
+            font-family: inherit;
+            outline: none;
+            border: 2px solid transparent;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #A6FF0A;
+        }
+        button[type="submit"] {
+            background: #A6FF0A;
+            color: #012b38;
+            font-weight: bold;
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button[type="submit"]:hover {
+            background: #7DF9FF;
+            transform: scale(1.02);
+        }
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .section-title span {
+            background: #012b38;
+            padding: 0 1.5rem;
+            border-radius: 40px;
+            color: #A6FF0A;
+        }
+        footer {
+            background: #011f29;
+            text-align: center;
+            padding: 2rem;
+            color: #7DF9FF;
+            border-top: 3px solid #A6FF0A;
+            position: relative;
+            overflow: hidden;
+        }
+        .footer-drops {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .footer-drops i {
+            position: absolute;
+            font-size: 1rem;
+            color: #A6FF0A;
+            opacity: 0.3;
+            animation: fall 6s linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0;}
+            20% { opacity: 0.6;}
+            100% { transform: translateY(200px) rotate(180deg); opacity: 0;}
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background: #A6FF0A;
+            color: #011f29;
+            padding: 1rem 1.8rem;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 2000;
+            box-shadow: 0 5px 20px black;
+            transition: 0.3s;
+            opacity: 0;
+            transform: translateX(200px);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        @media (max-width: 850px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+            .nav-links {
+                gap: 1rem;
+            }
+            .hero h2 { font-size: 2rem;}
+            .hero .slogan { font-size: 1.2rem; }
+            .about-card h3 { font-size: 1.4rem; }
+        }
+        @media (max-width: 650px) {
+            .nav-links a { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loaderPage" class="loader-wrapper">
+    <div class="water-loader"><i class="fas fa-tint"></i></div>
+    <div class="loader-text">CAR WASH EL AZUL</div>
+    <div class="loader-drops"><span></span><span></span><span></span><span></span></div>
+    <div style="color:#7DF9FF;">💧 Cuidamos tu auto como si fuera nuestro 💧</div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div id="mainContent" class="main-content">
+    <nav class="navbar">
+        <div class="logo">
+            <h1><i class="fas fa-water"></i> Car Wash El Azul</h1>
+            <p>Cuidamos tu auto como si fuera nuestro</p>
+        </div>
+        <ul class="nav-links">
+            <li><a data-page="inicio" class="nav-link active">🏠 Inicio</a></li>
+            <li><a data-page="nosotros" class="nav-link">🌟 Nosotros</a></li>
+            <li><a data-page="servicios" class="nav-link">🚗 Servicios</a></li>
+            <li><a data-page="cita" class="nav-link">📅 Agendar Cita</a></li>
+        </ul>
+    </nav>
+
+    <div id="dynamicContent" class="dynamic-container"></div>
+
+    <footer>
+        <p>💧 Car Wash El Azul - "Cuidamos tu auto como si fuera nuestro" 💧</p>
+        <p><i class="fas fa-map-marker-alt"></i> Av. Océano #123, Ciudad Azul | Tel: 555-123-4567</p>
+        <div class="footer-drops" id="footerDrops"></div>
+    </footer>
+</div>
+
+<div id="toastMessage" class="toast-msg">✅ ¡Cita agendada con éxito! Te esperamos.</div>
+
+<script>
+    (function(){
+        // Manejo de URL y historial
+        function updateURL(pageId) {
+            if (pageId !== 'inicio') {
+                if (window.location.hash !== `#${pageId}`) {
+                    history.pushState(null, '', `#${pageId}`);
+                }
+            } else {
+                if (window.location.hash) {
+                    history.pushState(null, '', window.location.pathname);
+                }
+            }
+        }
+
+        function getPageFromHash() {
+            const hash = window.location.hash.substring(1);
+            if (hash === 'nosotros' || hash === 'servicios' || hash === 'cita') {
+                return hash;
+            }
+            return 'inicio';
+        }
+
+        let splashInterval = null;
+
+        // Efectos de agua
+        function startCascadeSplash() {
+            const findOrCreateOverlay = () => {
+                let heroDiv = document.querySelector('.hero');
+                if(!heroDiv) return null;
+                let existing = document.getElementById('splashOverlayGlobal');
+                if(existing) return existing;
+                let overlay = document.createElement('div');
+                overlay.id = 'splashOverlayGlobal';
+                overlay.className = 'splash-overlay';
+                heroDiv.appendChild(overlay);
+                return overlay;
+            };
+            let splashContainer = findOrCreateOverlay();
+            if(splashContainer) {
+                if(splashInterval) clearInterval(splashInterval);
+                splashInterval = setInterval(() => {
+                    if(splashContainer && document.body.contains(splashContainer)) {
+                        createWaterDrop(splashContainer);
+                    } else {
+                        let newContainer = findOrCreateOverlay();
+                        if(newContainer) splashContainer = newContainer;
+                        else clearInterval(splashInterval);
+                    }
+                }, 500);
+            } else {
+                setTimeout(startCascadeSplash, 300);
+            }
+        }
+
+        function createWaterDrop(parent) {
+            if(!parent) return;
+            const drop = document.createElement('div');
+            drop.classList.add('water-drop');
+            const size = Math.floor(Math.random() * 18 + 8);
+            drop.style.width = size + 'px';
+            drop.style.height = size + 'px';
+            drop.style.left = Math.random() * 100 + '%';
+            const duration = Math.random() * 1.2 + 0.7;
+            drop.style.animation = `splashFall ${duration}s linear forwards, waver 0.3s ease-in-out infinite alternate`;
+            const colorChoice = Math.random() > 0.6 ? '#A6FF0A' : '#7DF9FF';
+            drop.style.background = `radial-gradient(circle, ${colorChoice} 0%, ${colorChoice === '#A6FF0A' ? '#7DF9FF' : '#A6FF0A'} 100%)`;
+            drop.style.opacity = Math.random() * 0.7 + 0.4;
+            parent.appendChild(drop);
+            setTimeout(() => { if(drop.parentNode) drop.remove(); }, duration * 1000);
+        }
+
+        function generateSplashOnClick(e, element) {
+            let splashParent = document.getElementById('splashOverlayGlobal');
+            if(!splashParent && document.querySelector('.hero')) {
+                splashParent = document.querySelector('.hero')?.querySelector('.splash-overlay');
+            }
+            if(!splashParent) return;
+            const rect = element.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            for(let i=0;i<12;i++) {
+                const drop = document.createElement('div');
+                drop.classList.add('water-drop');
+                drop.style.width = (Math.random() * 15 + 5) + 'px';
+                drop.style.height = drop.style.width;
+                drop.style.left = (x + (Math.random() - 0.5)*40) + 'px';
+                drop.style.top = (y + (Math.random() - 0.5)*30) + 'px';
+                drop.style.position = 'absolute';
+                drop.style.animation = `splashFall 0.7s linear forwards`;
+                drop.style.background = `radial-gradient(circle, #A6FF0A, #7DF9FF)`;
+                splashParent.appendChild(drop);
+                setTimeout(() => drop.remove(), 700);
+            }
+        }
+
+        // Carga de contenido dinámico
+        function loadPageContent(pageId, pushState = true) {
+            const container = document.getElementById('dynamicContent');
+            if(!container) return;
+            
+            if (pushState) updateURL(pageId);
+
+            if(pageId === 'inicio') {
+                container.innerHTML = `
+                    <div class="hero" id="heroDinamico">
+                        <div class="splash-overlay" id="splashOverlayGlobal"></div>
+                        <h2><i class="fas fa-car-side"></i> Lavado Premium con Tecnología Azul</h2>
+                        <div class="slogan"><i class="fas fa-hand-sparkles"></i> “Cuidamos tu auto como si fuera nuestro”</div>
+                        <button class="btn-wash" id="dynamicCitaBtn"><i class="fas fa-calendar-check"></i> ¡Agenda tu cita ahora!</button>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const newHero = document.getElementById('heroDinamico');
+                    if(newHero) {
+                        let overlay = newHero.querySelector('.splash-overlay');
+                        if(!overlay) {
+                            overlay = document.createElement('div');
+                            overlay.className = 'splash-overlay';
+                            overlay.id = 'splashOverlayGlobal';
+                            newHero.appendChild(overlay);
+                        }
+                        if(splashInterval) clearInterval(splashInterval);
+                        splashInterval = setInterval(() => {
+                            const currentOverlay = document.getElementById('splashOverlayGlobal');
+                            if(currentOverlay && document.body.contains(currentOverlay)) {
+                                createWaterDrop(currentOverlay);
+                            } else {
+                                const fallback = document.querySelector('#heroDinamico .splash-overlay');
+                                if(fallback) createWaterDrop(fallback);
+                                else clearInterval(splashInterval);
+                            }
+                        }, 500);
+                        const citaBtn = document.getElementById('dynamicCitaBtn');
+                        if(citaBtn) {
+                            citaBtn.addEventListener('click', (e) => {
+                                generateSplashOnClick(e, citaBtn);
+                                loadPageContent('cita', true);
+                                updateActiveLink('cita');
+                            });
+                        }
+                    }
+                }, 20);
+            } 
+            else if(pageId === 'nosotros') {
+                container.innerHTML = `
+                    <div class="section-title"><span>🌟 Nuestra Esencia 🌊</span></div>
+                    <div class="about-grid">
+                        <div class="about-card">
+                            <h3><i class="fas fa-book-open"></i> Historia</h3>
+                            <p>Car Wash El Azul nació en 2015 en la Ciudad Azul, fundado por una familia apasionada por los autos y el cuidado del medio ambiente. Comenzó como un pequeño taller de lavado manual y, gracias a la confianza de nuestros clientes, crecimos hasta convertirnos en un centro de detailing y lavado ecológico referente en la región. Nuestro nombre rinde homenaje al agua cristalina y al compromiso con un servicio impecable.</p>
+                        </div>
+                        <div class="about-card">
+                            <h3><i class="fas fa-eye"></i> Misión</h3>
+                            <p>Ofrecer servicios de lavado y detailing automotriz de alta calidad, utilizando tecnología de última generación y productos biodegradables, garantizando la satisfacción total de nuestros clientes y contribuyendo al cuidado del planeta. Cada auto que llega a nuestras manos recibe el mismo cariño y dedicación que pondríamos en el nuestro.</p>
+                        </div>
+                        <div class="about-card">
+                            <h3><i class="fas fa-rocket"></i> Visión</h3>
+                            <p>Ser para 2028 el autolavado más innovador y sustentable de la región, reconocido por nuestra excelencia en el servicio, nuestra comunidad de clientes fieles y por implementar sistemas de recuperación de agua y energías limpias, inspirando a otros negocios a cuidar el recurso hídrico.</p>
+                        </div>
+                        <div class="about-card">
+                            <h3><i class="fas fa-heart"></i> Valores</h3>
+                            <div class="values-list">
+                                <span class="value-item"><i class="fas fa-hand-sparkles"></i> Honestidad</span>
+                                <span class="value-item"><i class="fas fa-water"></i> Responsabilidad ambiental</span>
+                                <span class="value-item"><i class="fas fa-smile"></i> Pasión por el detalle</span>
+                                <span class="value-item"><i class="fas fa-users"></i> Trabajo en equipo</span>
+                                <span class="value-item"><i class="fas fa-clock"></i> Puntualidad</span>
+                                <span class="value-item"><i class="fas fa-leaf"></i> Innovación sustentable</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if(pageId === 'servicios') {
+                container.innerHTML = `
+                    <div style="padding:1rem 0">
+                        <div class="section-title"><span>🚗 Nuestros servicios 🌊</span></div>
+                        <div class="services-grid" id="servicesGrid">
+                            <div class="service-card"><i class="fas fa-car-wash"></i><h3>Lavado Express Azul</h3><p>Lavado exterior con espuma de alta presión + enjuague con brillo.</p><div class="price">$150 MXN</div></div>
+                            <div class="service-card"><i class="fas fa-tachometer-alt"></i><h3>Lavado Completo</h3><p>Exterior + interior (aspirado, vidrios, tablero) y aroma premium.</p><div class="price">$280 MXN</div></div>
+                            <div class="service-card"><i class="fas fa-brush"></i><h3>Encerado Cerámico</h3><p>Brillo y protección de alta duración.</p><div class="price">$550 MXN</div></div>
+                            <div class="service-card"><i class="fas fa-oil-can"></i><h3>Detailing & Motor</h3><p>Limpieza profunda de motor, plásticos y pulido de faros.</p><div class="price">$890 MXN</div></div>
+                            <div class="service-card"><i class="fas fa-water"></i><h3>Lavado de Chasis</h3><p>Eliminación de lodo y sal con hidrolavadora de alto flujo.</p><div class="price">$220 MXN</div></div>
+                            <div class="service-card"><i class="fas fa-vacuum"></i><h3>Paquete Premium "El Azul"</h3><p>Completo + encerado + ozono sanitizante + bebida fría.</p><div class="price">$1290 MXN</div></div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(() => {
+                    document.querySelectorAll('.service-card').forEach(card => {
+                        card.addEventListener('click', (e) => generateSplashOnClick(e, card));
+                    });
+                }, 20);
+            } 
+            else if(pageId === 'cita') {
+                container.innerHTML = `
+                    <div class="section-title"><span>📅 Haz tu cita 🧼</span></div>
+                    <div class="cita-form">
+                        <form id="appointmentFormDinamico">
+                            <div class="form-group"><label><i class="fas fa-user"></i> Nombre completo</label><input type="text" id="nombre" placeholder="Ej: Carlos Méndez" required></div>
+                            <div class="form-group"><label><i class="fas fa-car"></i> Modelo del auto</label><input type="text" id="autoModelo" placeholder="Ej: Nissan Versa 2022" required></div>
+                            <div class="form-group"><label><i class="fas fa-concierge-bell"></i> Servicio deseado</label>
+                                <select id="servicioSelect" required>
+                                    <option value="Lavado Express Azul">Lavado Express Azul - $150</option>
+                                    <option value="Lavado Completo">Lavado Completo - $280</option>
+                                    <option value="Encerado Cerámico">Encerado Cerámico - $550</option>
+                                    <option value="Detailing & Motor">Detailing & Motor - $890</option>
+                                    <option value="Lavado de Chasis">Lavado de Chasis - $220</option>
+                                    <option value="Paquete Premium El Azul">Paquete Premium "El Azul" - $1290</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label><i class="fas fa-calendar-day"></i> Fecha preferente</label><input type="date" id="fechaCita" required></div>
+                            <div class="form-group"><label><i class="fas fa-clock"></i> Hora</label><input type="time" id="horaCita" required></div>
+                            <div class="form-group"><label><i class="fas fa-comment-dots"></i> Notas adicionales</label><textarea rows="2" id="notas"></textarea></div>
+                            <button type="submit"><i class="fas fa-calendar-plus"></i> Reservar Cita</button>
+                        </form>
+                    </div>
+                `;
+                const fechaInput = document.getElementById('fechaCita');
+                if(fechaInput) fechaInput.setAttribute('min', new Date().toISOString().split('T')[0]);
+                const formCita = document.getElementById('appointmentFormDinamico');
+                const toast = document.getElementById('toastMessage');
+                formCita.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nombre = document.getElementById('nombre').value.trim();
+                    const auto = document.getElementById('autoModelo').value.trim();
+                    const servicio = document.getElementById('servicioSelect').value;
+                    const fecha = document.getElementById('fechaCita').value;
+                    const hora = document.getElementById('horaCita').value;
+                    if(!nombre || !auto || !fecha || !hora) {
+                        toast.textContent = "⚠️ Por favor llena todos los campos obligatorios.";
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+                    if(fecha < new Date().toISOString().split('T')[0]) {
+                        toast.textContent = "📅 La fecha no puede ser anterior a hoy.";
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 3000);
+                        return;
+                    }
+                    const nuevaCita = { id: Date.now(), nombre, auto, servicio, fecha, hora, notas: document.getElementById('notas').value };
+                    let citas = JSON.parse(localStorage.getItem('citasCarwash')) || [];
+                    citas.push(nuevaCita);
+                    localStorage.setItem('citasCarwash', JSON.stringify(citas));
+                    document.getElementById('nombre').value = '';
+                    document.getElementById('autoModelo').value = '';
+                    document.getElementById('notas').value = '';
+                    document.getElementById('fechaCita').value = '';
+                    document.getElementById('horaCita').value = '';
+                    toast.textContent = `💙 ¡Gracias ${nombre}! Tu cita para ${servicio} el ${fecha} a las ${hora} ha sido registrada.`;
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 4000);
+                });
+            }
+            updateActiveLink(pageId);
+        }
+
+        function updateActiveLink(pageId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // Eventos del menú
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.getAttribute('data-page');
+                if(page) {
+                    loadPageContent(page, true);
+                    generateSplashOnClick(e, link);
+                }
+            });
+        });
+
+        // Escuchar cambios en el hash
+        window.addEventListener('hashchange', () => {
+            const pageFromHash = getPageFromHash();
+            loadPageContent(pageFromHash, false);
+        });
+
+        function createFloatingDropsFooter() {
+            const footerCont = document.getElementById('footerDrops');
+            if(!footerCont) return;
+            for(let i=0;i<45;i++) {
+                const drop = document.createElement('i');
+                drop.classList.add('fas', 'fa-tint');
+                drop.style.fontSize = (Math.random() * 14 + 6) + 'px';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = Math.random() * 4 + 2 + 's';
+                drop.style.animationDelay = Math.random() * 5 + 's';
+                drop.style.opacity = Math.random() * 0.5 + 0.2;
+                drop.style.color = Math.random() > 0.6 ? '#A6FF0A' : '#7DF9FF';
+                footerCont.appendChild(drop);
+            }
+        }
+
+        // Inicialización
+        const loader = document.getElementById('loaderPage');
+        const main = document.getElementById('mainContent');
+        setTimeout(() => {
+            if(loader) {
+                loader.classList.add('loader-hidden');
+                setTimeout(() => { if(loader) loader.style.display = 'none'; }, 1000);
+            }
+            if(main) main.classList.add('visible');
+            const initialPage = getPageFromHash();
+            loadPageContent(initialPage, false);
+            startCascadeSplash();
+            createFloatingDropsFooter();
+        }, 2800);
+    })();
+</script>
+</body>
+</html>
